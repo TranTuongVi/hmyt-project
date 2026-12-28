@@ -17,13 +17,14 @@
 ## Cấu trúc thư mục
 
 - `submission.json` — Thông tin đề tài, mã nhóm (`n24`) và danh sách MSSV thành viên.
-- `README.md` — Tài liệu tổng quan và hướng dẫn tái lập kết quả.
+- `README.md` — Tài liệu tổng quan và hướng dẫn tải dữ liệu / tái lập kết quả.
+- `data/datasheet.md` — Datasheet mô tả nguồn gốc, thành phần, tiền xử lý, checksum và giới hạn của bộ dữ liệu UCI Allhypo (`CC BY 4.0`).
 - `requirements.txt` — Danh sách thư viện đã cố định phiên bản (`==`).
 - `docs/ai_disclosure_log.md` — Nhật ký khai báo sử dụng công cụ AI theo Phần VII quy định môn học.
 - `report/` — Báo cáo khoa học chuẩn IEEE (`.docx`, `.pdf`), file trích dẫn `references.bib`, và bảng kiểm `TRIPOD_AI_Checklist.docx`, `PROBAST_AI_Assessment.docx`.
 - `slides/` — Slide thuyết trình cuối kỳ (`N24_Final_Thyroid_CDSS_Slides.pdf`).
 - `src/` — Mã nguồn đầy đủ và dữ liệu công khai:
-  - `src/machine_learning/` — Pipeline tiền xử lý chống rò rỉ dữ liệu (`StatelessCleaner`, `KNNImputerWrapper`, `SkewTransform`, `ThyroidPreprocessor`), huấn luyện 15-fold CV & held-out test, đánh giá calibration & 95% CI Bootstrap, và model artifacts (`.joblib`, `.json`).
+  - `src/machine_learning/` — Pipeline tiền xử lý chống rò rỉ dữ liệu (`StatelessCleaner`, `KNNImputerWrapper`, `SkewTransform`, `ThyroidPreprocessor`), huấn luyện 15-fold CV & held-out test, đánh giá calibration & 95% CI Bootstrap, và kết quả JSON (`test_results.json`, `calibration_and_ci_results.json`...). File trọng số `.joblib` được tái tạo trực tiếp qua `python -m machine_learning.train` (không commit file nặng lên Git).
   - `src/xai/` — Module `ThyroidTreeExplainer` (`shap.TreeExplainer`, `tree_path_dependent`) và script kiểm chứng toán học / benchmark.
   - `src/rule_based/` — 9 quy tắc `C5.0` nguyên bản (`c5_original_rules.json`), kiểm toán trùng lặp lịch sử (`88.5%`), và động cơ đối chiếu nhất quán.
   - `src/rag/` — Kho tri thức 183 chunks (`ETA 2018`, `BTA`, `ATA`, tài liệu dự án), `ChromaDB` (`all-MiniLM-L6-v2`) + Okapi `BM25` + Reciprocal Rank Fusion.
@@ -31,14 +32,15 @@
   - `src/backend/`, `src/backend_api/`, `src/frontend_v2/` — Dịch vụ điều phối (`CDSSService`), máy chủ FastAPI và giao diện web Zero-npm SPA.
   - `src/notebooks/` — 3 notebook EDA, tiền xử lý và mô hình hóa (`TH1` và `TH2`).
   - `src/tests/` — Bộ kiểm thử tự động (`unittest` / `pytest`) kiểm chứng 0% Data Leakage và parity 100 ca.
-  - `src/data/` — Tập dữ liệu công khai UCI Allhypo (`allhypo.data`, `allhypo.names`, `allhypo.test`).
+  - `src/download_data.py` — Script tải bộ dữ liệu UCI Allhypo từ nguồn chính thức và kiểm chứng SHA-256.
+  - `src/data/` — Thư mục đích lưu `allhypo.data`, `allhypo.test`, `allhypo.names` sau khi chạy `download_data.py` (không commit dữ liệu thô lên repo).
 
 ---
 
 ## Nguồn dữ liệu
 
-- **UCI Machine Learning Repository — Thyroid Disease (`allhypo`):** https://archive.ics.uci.edu/dataset/102/thyroid+disease (DOI: `10.24432/C5D010`).
-- Bản sao dữ liệu thô công khai (đã được khử định danh hoàn toàn từ nguồn UCI, tổng dung lượng ~321 KB) được đặt tại `src/data/` (`allhypo.data`, `allhypo.test`, `allhypo.names`).
+- **UCI Machine Learning Repository — Thyroid Disease (`allhypo`):** https://archive.ics.uci.edu/dataset/102/thyroid+disease (UCI Dataset ID: `102`, DataCite ID: `C5D010`, giấy phép `CC BY 4.0`).
+- Xem mô tả chi tiết tại [data/datasheet.md](data/datasheet.md). Để giữ repo gọn nhẹ và chuẩn quy định, dữ liệu thô và trọng số `.joblib` **không** được commit trực tiếp mà được tải và tái tạo bằng script bên dưới.
 
 ---
 
@@ -57,13 +59,14 @@ python -m venv .venv
 pip install -r ../requirements.txt
 ```
 
-### 2. Một lệnh tái lập huấn luyện & đánh giá chuẩn (CV 15-fold + Held-out Test)
+### 2. Tải dữ liệu từ UCI & tái lập toàn bộ mô hình + đánh giá (CV 15-fold + Held-out Test)
 
 ```bash
+python download_data.py
 python -m machine_learning.train
 ```
 
-Lệnh trên tái lập toàn bộ 15-fold `RepeatedStratifiedKFold` (`random_state=42`), huấn luyện 4 pipeline (`TH1`/`TH2` × `HistGradientBoosting`/`RandomForest`), đánh giá trên tập held-out `src/data/allhypo.test` ($N=972$) và xuất kết quả ra `src/machine_learning/artifacts/test_results.json`.
+Lệnh trên tự động tải 3 tệp `allhypo.*` từ UCI (kèm kiểm chứng SHA-256), tái lập toàn bộ 15-fold `RepeatedStratifiedKFold` (`random_state=42`), huấn luyện và lưu lại 4 pipeline `.joblib` (`TH1`/`TH2` × `HistGradientBoosting`/`RandomForest`), đánh giá trên tập held-out `src/data/allhypo.test` ($N=972$) và xuất kết quả ra `src/machine_learning/artifacts/test_results.json`.
 
 ### 3. Tái lập đánh giá Calibration, Bootstrap 95% CI, XAI & Kiểm thử
 
