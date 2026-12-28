@@ -1,0 +1,190 @@
+{
+  "dmp": {
+    "title": "Research Data Management Plan for Thyroid-CDSS (ET4248 Group N24)",
+    "description": "Machine-actionable Data Management Plan (maDMP) aligned with Section D2 of Progress Test 3 for Three-Class Hypothyroidism Classification & Explainable CDSS (UCI Allhypo cohort N=3,772, trained TH1/TH2 models, TreeSHAP outputs, C5.0 ruleset, and Hybrid RAG knowledge base).",
+    "language": "vie",
+    "created": "2026-10-13T11:38:00Z",
+    "modified": "2026-12-22T08:30:00Z",
+    "ethical_issues_exist": "no",
+    "ethical_issues_description": "Dataset is a fully anonymized 1987 public clinical benchmark (UCI Thyroid Disease - allhypo, CC BY 4.0) with no real patient names, birth dates, or Medical Record Numbers (MRNs). External cloud LLM prompts strictly prohibit real or identifiable patient data per AGENTS.md §5 and §7.",
+    "dmp_id": {
+      "identifier": "https://github.com/TranTuongVi/hmyt-project/blob/gd7-ieee-paper/submissions/thyroid_disease_classification_n24/report/bai_kiem_tra/dmp.json",
+      "type": "url"
+    },
+    "contact": {
+      "name": "202414880 (Infrastructure Data Steward - Group N24)",
+      "mbox": "n24-steward@et4248.hust.local",
+      "contact_id": {
+        "identifier": "202414880",
+        "type": "other"
+      }
+    },
+    "contributor": [
+      {
+        "name": "202414878 (Domain & Policy Data Steward)",
+        "mbox": "202414878@et4248.hust.local",
+        "contributor_id": {
+          "identifier": "202414878",
+          "type": "other"
+        },
+        "role": [
+          "Data Curation",
+          "Domain Data Steward",
+          "Clinical Dictionary Validation"
+        ]
+      },
+      {
+        "name": "202414880 (Infrastructure & Pipeline Data Steward)",
+        "mbox": "202414880@et4248.hust.local",
+        "contributor_id": {
+          "identifier": "202414880",
+          "type": "other"
+        },
+        "role": [
+          "Software & Pipeline Integrity",
+          "Infrastructure Data Steward",
+          "Zero-Leakage Verification"
+        ]
+      }
+    ],
+    "project": [
+      {
+        "title": "Three-Class Hypothyroidism Classification & Explainable CDSS (Thyroid-CDSS, Group N24)",
+        "description": "ET4248 Machine Learning in Healthcare project (Class 176060): zero-leakage ML classification (TH1 25 features / TH2 21 features), TreeSHAP, Quinlan C5.0 rule audit + DEC-004 clinical safety override, and Hybrid RAG (ChromaDB + BM25).",
+        "start": "2026-09-07",
+        "end": "2026-12-27"
+      }
+    ],
+    "dataset": [
+      {
+        "title": "UCI Thyroid Disease Dataset (allhypo raw partition, Garvan Institute 1987)",
+        "type": "tabular clinical EHR",
+        "description": "Official Quinlan (1987) allhypo partition containing 3,772 de-identified outpatient endocrine records (2,800 train rows in allhypo.data; 972 test rows in allhypo.test) and 29 attributes defined in allhypo.names. Cleaned development cohort has 2,751 rows (2,533 negative, 154 compensated, 64 primary) after excluding 2 secondary cases and removing 47 train-internal duplicates.",
+        "is_reused": true,
+        "issued": "1987-01-01",
+        "language": "eng",
+        "personal_data": "no",
+        "sensitive_data": "no",
+        "keyword": [
+          "hypothyroidism",
+          "endocrinology",
+          "tabular-ehr",
+          "uci-allhypo",
+          "clinical-decision-support"
+        ],
+        "dataset_id": {
+          "identifier": "10.24432/C5D010",
+          "type": "doi"
+        },
+        "data_quality_assurance": [
+          "StatelessCleaner validation (preprocessing.py:104-155): age outside [0,110] recoded to NaN (age=455.0); 2 secondary cases excluded; TBG/TBG_measured/FTI_measured pruned; 47 train internal duplicates removed via uint64 row hash.",
+          "Zero-Leakage fold isolation verified via automated unit test test_zero_data_leakage_across_train_and_validation (tests/test_machine_learning.py:81-111).",
+          "Cross-split feature overlap monitored (11 identical feature vectors across train/test retained for Quinlan 1987 benchmark comparability; audited via rule_based/audit/scripts/audit_leakage.py)."
+        ],
+        "security_and_privacy": [
+          {
+            "title": "Absence of Direct PII/PHI and Cloud LLM Safeguard",
+            "description": "Raw dataset contains only sequential row index record_id (1..3772) without names, birth dates, or hospital MRNs. Re-identification risk from rare clinical feature combinations is mitigated by AGENTS.md §5 & §7 and docs/ai_disclosure_log.md: external LLM prompts (Gemini) use anonymized synthetic/demo cases only and outputs pass a 7-criterion ResponseValidator."
+          },
+          {
+            "title": "Copyright Exclusion of Reference PDFs",
+            "description": "Copyrighted full-text literature PDFs (05 Reference papers/) are stored exclusively in the private team Google Drive workspace and are excluded from public GitHub commits."
+          }
+        ],
+        "metadata": [
+          {
+            "description": "Domain-specific 31-field clinical data dictionary (clinical_data_dictionary.xlsx and Kiếm tra lần 3 §D3) documenting units (mIU/L, nmol/L), physiological intervals, missingness mechanisms (MNAR reflex testing), and T0 availability. Raw dataset lacks HL7 FHIR / LOINC / ICD-10 exchange coding, limiting direct LIS interoperability.",
+            "language": "eng",
+            "metadata_standard_id": {
+              "identifier": "https://schema.datacite.org/",
+              "type": "url"
+            }
+          }
+        ],
+        "distribution": [
+          {
+            "title": "allhypo.data (Official Training Split, 2,800 rows, SHA-256: 273bfa43c6ad226204cb42d17365143723786db447b074abb71a23a632c1ff53)",
+            "byte_size": 243239,
+            "data_access": "open",
+            "format": [
+              "text/plain",
+              "text/csv"
+            ],
+            "access_url": "https://archive.ics.uci.edu/dataset/102/thyroid+disease",
+            "download_url": "https://github.com/TranTuongVi/hmyt-project/blob/gd7-ieee-paper/submissions/thyroid_disease_classification_n24/src/data/allhypo.data",
+            "host": {
+              "title": "GitHub (TranTuongVi/hmyt-project) & UCI ML Repository",
+              "url": "https://github.com/TranTuongVi/hmyt-project",
+              "support_versioning": "yes"
+            },
+            "license": [
+              {
+                "license_ref": "https://creativecommons.org/licenses/by/4.0/",
+                "start_date": "2026-09-07"
+              }
+            ]
+          },
+          {
+            "title": "allhypo.test (Official Held-Out Test Split, 972 rows, SHA-256: 4dc8a3964d76944ad84e7c242c7155684a3d603576245f2ed64e2c6d072d9422)",
+            "byte_size": 84461,
+            "data_access": "open",
+            "format": [
+              "text/plain",
+              "text/csv"
+            ],
+            "access_url": "https://archive.ics.uci.edu/dataset/102/thyroid+disease",
+            "download_url": "https://github.com/TranTuongVi/hmyt-project/blob/gd7-ieee-paper/submissions/thyroid_disease_classification_n24/src/data/allhypo.test",
+            "host": {
+              "title": "GitHub (TranTuongVi/hmyt-project) & UCI ML Repository",
+              "url": "https://github.com/TranTuongVi/hmyt-project",
+              "support_versioning": "yes"
+            },
+            "license": [
+              {
+                "license_ref": "https://creativecommons.org/licenses/by/4.0/",
+                "start_date": "2026-09-07"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Derived ML Artifacts, Calibration Outputs, XAI & RAG Knowledge Base (Thyroid-CDSS)",
+        "type": "model-and-derived-analytics",
+        "description": "4 trained joblib pipelines (th1/th2 x hgb/rf, ~6.58 MB total), test_results.json, calibration_and_ci_results.json, posthoc_calibration_results.json, test_predictions_and_probs.json, 11 TreeSHAP PNG/JSON outputs, 9 Quinlan C5.0 JSON rules, and 183-chunk Hybrid RAG knowledge base (chunks.json + ChromaDB).",
+        "is_reused": false,
+        "issued": "2026-11-28",
+        "language": "eng",
+        "personal_data": "no",
+        "sensitive_data": "no",
+        "dataset_id": {
+          "identifier": "https://github.com/TranTuongVi/hmyt-project/tree/gd7-ieee-paper/submissions/thyroid_disease_classification_n24/src",
+          "type": "url"
+        },
+        "distribution": [
+          {
+            "title": "Trained ML Pipelines (.joblib) & Reproducible Evaluation JSONs (GitHub Fork)",
+            "data_access": "open",
+            "format": [
+              "application/json",
+              "application/octet-stream",
+              "image/png"
+            ],
+            "access_url": "https://github.com/TranTuongVi/hmyt-project/tree/gd7-ieee-paper/submissions/thyroid_disease_classification_n24/src/machine_learning/artifacts",
+            "host": {
+              "title": "GitHub Repository (TranTuongVi/hmyt-project)",
+              "url": "https://github.com/TranTuongVi/hmyt-project",
+              "support_versioning": "yes"
+            },
+            "license": [
+              {
+                "license_ref": "https://opensource.org/licenses/MIT",
+                "start_date": "2026-11-28"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
